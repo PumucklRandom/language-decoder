@@ -1,7 +1,7 @@
 [Desktop Entry]
-Version=0.13.2.2
+Version=0.13.3.0
 Type=Application
 Name=LanguageDecoder
 Comment=Decode a source text to a target language
-Exec=sh -c 'cd "$(dirname "%k")" && ./LanguageDecoder'
+Exec=sh -c "cd \"\$(dirname \"\$1\")\" && exec ./LanguageDecoder" sh %k
 Terminal=true

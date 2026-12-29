@@ -83,10 +83,6 @@ class Settings(object):
         self.json_hash = json_hash
         logger.info('Saved settings')
 
-    @catch(SettingsError)
-    def get_proxies(self) -> dict:
-        return {'http': self.app.http, 'https': self.app.https}
-
 
 class App:
     __slots__ = (
@@ -94,9 +90,7 @@ class App:
         'show_tips',
         'language',
         'reformatting',
-        'model_name',
-        'http',
-        'https'
+        'model_name'
     )
 
     def __init__(self,
@@ -105,8 +99,7 @@ class App:
                  language: str = CONFIG.App.language,
                  reformatting: bool = CONFIG.App.reformatting,
                  model_name: str = CONFIG.App.model_name,
-                 http: str = '',
-                 https: str = '') -> None:
+                 **kwargs) -> None:
         """
         Class wrapping for the app settings
         """
@@ -115,8 +108,6 @@ class App:
         self.language = language
         self.reformatting = reformatting
         self.model_name = model_name
-        self.http = http
-        self.https = https
 
     def as_dict(self):
         return {slot: self.__getattribute__(slot) for slot in self.__slots__}

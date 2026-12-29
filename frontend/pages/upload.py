@@ -120,14 +120,16 @@ class Upload(Page):
         with ui.row().classes(bot_left(10, 10, 'px', '%')):
             ui.select(
                 label = self.UI_LABELS.UPLOAD.Footer.source,
-                options = ['auto'] + languages) \
+                options = ['auto'] + languages,
+                with_input = True) \
                 .style('min-width:200px; font-size:12pt') \
                 .props('dense options-dense outlined popup-content-style="font-size: 11pt"') \
                 .bind_value(self.decoder, 'source_language')
             ui.space().style('width:0px')
             ui.select(
                 label = self.UI_LABELS.UPLOAD.Footer.target,
-                options = languages) \
+                options = languages,
+                with_input = True) \
                 .style('min-width:200px; font-size:12pt') \
                 .props('dense options-dense outlined popup-content-style="font-size: 11pt"') \
                 .bind_value(self.decoder, 'target_language')

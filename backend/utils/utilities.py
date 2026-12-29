@@ -10,7 +10,79 @@ def maxlen(a_list: list) -> int:
     return max(len(item) for item in a_list)
 
 
-def yield_batch(string_list: list[str], char_limit: int, offset: int = 1) -> Iterator[list[str]]:
+def yield_batch(string_list: list[str], word_limit: int) -> Iterator[list[str]]:
+    """
+    Yield batches of strings that fit within a word limit.
+
+    Args:
+        string_list: List of strings to batch
+        word_limit: Maximum words per batch
+
+    Yields:
+        Lists of strings that fit within the word limit.
+    """
+
+    batch, batch_len = [], 0
+    for string in string_list:
+        word_count = len(string.split())
+        batch_len += word_count
+        # Check if adding the current word exceeds the word limit
+        if batch_len <= word_limit:
+            batch.append(string)
+        else:
+            yield batch
+            batch = [string]
+            batch_len = word_count
+    # Yield the last batch if it is not empty
+    if batch:
+        yield batch
+
+
+def yield_batch_eos(string_list: list[str], word_limit: int,
+                    endofs: str = CONFIG.Regex.endofs, quotes = CONFIG.Regex.quotes) -> Iterator[list[str]]:
+    """
+    Yield batches of strings that fit within a word limit, considering sentence boundaries.
+
+    Args:
+        string_list: List of strings to batch
+        word_limit: Maximum words per batch
+        endofs: Characters considered as end of sentence
+        quotes: Characters considered as quotes
+
+    Yields:
+        Lists of strings that fit within the word limit, ending at sentence boundaries.
+    """
+
+    last_valid_index = 0
+    batch, batch_len = [], 0
+    pattern = re.compile(rf'.*?[{endofs}][{quotes}]?$')
+    for string in string_list:
+        word_count = len(string.split())
+        eos = bool(pattern.match(string))
+        batch_len += word_count
+        # Check if adding the current string exceeds the words limit
+        if batch_len <= word_limit:
+            batch.append(string)
+        # If limit exceeded, yield the current batch and start a new one
+        # If a valid end of sentence index exists
+        elif last_valid_index > 0:
+            yield batch[:last_valid_index]
+            batch = batch[last_valid_index:] + [string]
+            batch_len = sum(len(word.split()) for word in batch)
+            last_valid_index = 0
+        else:
+            yield batch
+            batch = [string]
+            batch_len = word_count
+            last_valid_index = 0
+        # Get last valid end of sentence index
+        if eos:
+            last_valid_index = len(batch)
+    if batch:
+        yield batch
+
+
+def yield_batch_char_limit(string_list: list[str], char_limit: int, offset: int = 1) -> Iterator[list[str]]:
     """
     Yield batches of strings that fit within a character limit.
 
@@ -24,8 +96,8 @@ def yield_batch(string_list: list[str], char_limit: int, offset: int = 1) -> Ite
     """
 
     batch, batch_len = [], 0
-    string_data = ((string, len(string) + offset) for string in string_list)
-    for string, str_len in string_data:
+    for string in string_list:
+        str_len = len(string) + offset
         batch_len += str_len
         # Check if adding the current string exceeds the character limit
         if batch_len <= char_limit:
@@ -39,8 +111,9 @@ def yield_batch(string_list: list[str], char_limit: int, offset: int = 1) -> Ite
         yield batch
 
 
-def yield_batch_eos(string_list: list[str], char_limit: int, offset: int = 1,
-                    endofs: str = CONFIG.Regex.endofs, quotes = CONFIG.Regex.quotes) -> Iterator[list[str]]:
+def yield_batch_eos_char_limit(string_list: list[str], char_limit: int, offset: int = 1,
+                               endofs: str = CONFIG.Regex.endofs,
+                               quotes = CONFIG.Regex.quotes) -> Iterator[list[str]]:
     """
     Yield batches of strings that fit within a character limit, considering sentence boundaries.
 
@@ -58,23 +131,24 @@ def yield_batch_eos(string_list: list[str], char_limit: int, offset: int = 1,
     last_valid_index = 0
     batch, batch_len = [], 0
     pattern = re.compile(rf'.*?[{endofs}][{quotes}]?$')
-    string_data = ((string, len(string) + offset, bool(pattern.match(string))) for string in string_list)
-    for string, str_len, eos in string_data:
+    for string in string_list:
+        str_len = len(string) + offset
+        eos = bool(pattern.match(string))
         batch_len += str_len
         # Check if adding the current string exceeds the character limit
         if batch_len <= char_limit:
             batch.append(string)
         # If limit exceeded, yield the current batch and start a new one
+        # If a valid end of sentence index exists
+        elif last_valid_index > 0:
+            yield batch[:last_valid_index]
+            batch = batch[last_valid_index:] + [string]
+            batch_len = sum(len(word) + offset for word in batch)
+            last_valid_index = 0
         else:
-            # If a valid end of sentence index exists
-            if last_valid_index > 0:
-                yield batch[:last_valid_index]
-                batch = batch[last_valid_index:] + [string]
-                batch_len = sum(len(word) + offset for word in batch)
-            else:
-                yield batch
-                batch = [string]
-                batch_len = str_len
+            yield batch
+            batch = [string]
+            batch_len = str_len
             last_valid_index = 0
         # Get last valid end of sentence index
         if eos:

@@ -4,7 +4,7 @@ from nicegui import ui
 from requests.exceptions import ConnectionError as HTTPConnectionError, ProxyError
 from backend.error.error import DecoderError
 from backend.config.config import CONFIG
-from backend.decoder.normal_translator import GOOGLE_TRANSLATOR
+from backend.decoder.normal_translator import NORMAL_TRANSLATOR
 from frontend.pages.ui.error import catch
 from frontend.pages.ui.config import URLS, REPLACE_COLS, get_languages
 from frontend.pages.ui.custom import ui_dialog, UITable, UIList
@@ -39,8 +39,6 @@ class Settings(Page):
         self.settings.app.language = CONFIG.App.language
         self.settings.app.reformatting = CONFIG.App.reformatting
         self.settings.app.model_name = CONFIG.App.model_name
-        self.settings.app.http = ''
-        self.settings.app.https = ''
 
     @catch
     def _connection_check(self) -> None:
@@ -136,7 +134,7 @@ class Settings(Page):
     def _header(self) -> None:
         with ui.header():
             with ui.button(icon = 'keyboard_backspace',
-                           on_click = lambda: self.goto('back', call = self._save_settings)):
+                    on_click = lambda: self.goto('back', call = self._save_settings)):
                 if self.show_tips: ui.tooltip(self.UI_LABELS.SETTINGS.Tips.back)
             ui.label(self.UI_LABELS.SETTINGS.Header.settings) \
                 .classes('absolute-center').style('font-size:14pt')
@@ -174,7 +172,7 @@ class Settings(Page):
     @catch
     def _app_settings(self) -> None:
         if self.settings.app.model_name not in self.decoder.models:
-            self.settings.app.model_name = GOOGLE_TRANSLATOR
+            self.settings.app.model_name = NORMAL_TRANSLATOR
         with ui.card().classes('items-center').style('width:420px'):
             with ui.column():
                 ui.checkbox(self.UI_LABELS.SETTINGS.App_settings.text[0]) \
@@ -192,16 +190,12 @@ class Settings(Page):
             ui.checkbox(self.UI_LABELS.SETTINGS.App_settings.text[3]) \
                 .style('min-width:240px').bind_value(self.settings.app, 'reformatting')
             ui.select(label = self.UI_LABELS.SETTINGS.App_settings.text[4],
-                      options = self.decoder.models) \
+                options = self.decoder.models) \
                 .style('min-width:380px; font-size:12pt') \
                 .props('options-dense outlined') \
                 .bind_value(self.settings.app, 'model_name')
             ui.separator()
-            ui.label(text = self.UI_LABELS.SETTINGS.App_settings.text[5])
-            ui.input(label = 'http proxy', placeholder = 'ip-address:port') \
-                .style('min-width:240px; font-size:12pt').bind_value(self.settings.app, 'http')
-            ui.input(label = 'https proxy', placeholder = 'ip-address:port') \
-                .style('min-width:240px; font-size:12pt').bind_value(self.settings.app, 'https')
+            # ui.label(text = self.UI_LABELS.SETTINGS.App_settings.text[5])
             ui.button(text = self.UI_LABELS.SETTINGS.App_settings.check, on_click = self._connection_check)
         ui.separator()
         with ui.button(text = self.UI_LABELS.SETTINGS.App_settings.reload, on_click = ui.navigate.reload):

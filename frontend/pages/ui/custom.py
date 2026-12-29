@@ -61,7 +61,7 @@ class UIUpload(object):
 class Table(ui.table):
     __slots__ = ()
 
-    def __init__(self, columns: list[dict] = None, rows: list[dict] = None,
+    def __init__(self, columns: list[dict] | None = None, rows: list[dict] | None = None,
                  row_key: str = 'id', *args, **kwargs) -> None:
         if columns is None: columns = DEFAULT_COLS
         if rows is None: rows = []
@@ -112,7 +112,7 @@ class Table(ui.table):
         return values
 
     def set_values(self, sources: Union[dict, Iterable[str]],
-                   targets: Iterable[Union[str, float]] = None) -> None:
+                   targets: Iterable[Union[str, float]] | None = None) -> None:
         if isinstance(sources, dict):
             targets = sources.values()
             sources = sources.keys()
@@ -133,7 +133,7 @@ class Table(ui.table):
 class UIList(Table):
     __slots__ = ('val_type',)
 
-    def __init__(self, columns: list[dict] = None, rows: list[dict] = None,
+    def __init__(self, columns: list[dict] | None = None, rows: list[dict] | None = None,
                  row_key: str = 'id', val_type: str = 'text', *args, **kwargs) -> None:
         super().__init__(columns = columns, rows = rows, row_key = row_key, *args, **kwargs)
         self.val_type = val_type
@@ -163,8 +163,8 @@ class UIList(Table):
 class UITable(Table):
     __slots__ = ('btn_color', 'scr_color', 'tar_color')
 
-    def __init__(self, columns: list[dict] = None, rows: list[dict] = None, row_key: str = 'id',
-                 dark_mode: bool = True, *args, **kwargs) -> None:
+    def __init__(self, columns: list[dict] | None = None, rows: list[dict] | None = None,
+                 row_key: str = 'id', dark_mode: bool = True, *args, **kwargs) -> None:
         super().__init__(columns = columns, rows = rows, row_key = row_key, *args, **kwargs)
         if dark_mode:
             self.btn_color = COLORS.PRIME_DARK.VAL
@@ -228,11 +228,12 @@ class UITable(Table):
 class UIGrid(Table):
     __slots__ = ('scr_color', 'tar_color', 'item_size')
 
-    def __init__(self, source_words: list[str] = None, target_words: list[str] = None,
-                 columns: list[dict] = None, rows: list[dict] = None, row_key: str = 'id',
+    def __init__(self, source_words: list[str] | None = None, target_words: list[str] | None = None,
+                 columns: list[dict] | None = None, rows: list[dict] | None = None, row_key: str = 'id',
                  preload: bool = False, dark_mode: bool = True, *args, **kwargs) -> None:
         super().__init__(columns = columns, rows = rows, row_key = row_key, *args, **kwargs)
         if preload:
+            if source_words is None: source_words = []
             target_words = [''] * len(source_words)
         if dark_mode:
             self.scr_color = COLORS.GREY10.KEY
@@ -248,7 +249,7 @@ class UIGrid(Table):
         self.add_slot('item', self._item())
         self.props('hide-header grid')
 
-    def _set_item_size(self, words: list[str] = None) -> None:
+    def _set_item_size(self, words: list[str] | None = None) -> None:
         if words and isinstance(words, list):
             chars = maxlen(words)
             self.item_size = int(CONFIG.size_bias + CONFIG.size_fct * chars)
@@ -273,10 +274,10 @@ class UIGrid(Table):
 
 class UIGridPages(object):
     __slots__ = ('_page_number', '_page_size', '_prev_page', '_find_str', '_page_label', '_pattern',
-                 'source_words', 'target_words', '_eos_indices', '_indices', '_s_indices',
-                 '_ui_grid', '_ui_page', '_visible')
+        'source_words', 'target_words', '_eos_indices', '_indices', '_s_indices',
+        '_ui_grid', '_ui_page', '_visible')
 
-    def __init__(self, grid_page: dict = None, find_str: str = '', page_label = 'Words per page <=',
+    def __init__(self, grid_page: dict | None = None, find_str: str = '', page_label = 'Words per page <=',
                  endofs: str = CONFIG.Regex.endofs, quotes: str = CONFIG.Regex.quotes) -> None:
         self._page_number: int = 1
         self._page_size: int = CONFIG.grid_options[2]
@@ -303,9 +304,11 @@ class UIGridPages(object):
         with ui.card().classes(bot_right(68, 0)).style('width:560px; height:50px') \
                 .bind_visibility_from(self, '_visible'):
             ui.label(self._page_label).classes(bot_right(15, 420)).style('font-size:10.5pt')
-            ui.select(options = CONFIG.grid_options,
-                      value = CONFIG.grid_options[2],
-                      on_change = self._repage) \
+            ui.select(
+                options = list(CONFIG.grid_options),
+                value = CONFIG.grid_options[2],
+                on_change = self._repage
+            ) \
                 .classes(bot_right(5, 350)) \
                 .style('width:60px; font-size:11pt') \
                 .props('dense options-dense borderless popup-content-style="font-size: 10.5pt"') \
@@ -314,7 +317,8 @@ class UIGridPages(object):
                 min = 1, max = 1,
                 direction_links = True,
                 value = self._page_number,
-                on_change = self._scroll) \
+                on_change = self._scroll
+            ) \
                 .classes(bot_right(10, 0)) \
                 .style('width:350px') \
                 .props('max-pages="8"') \
@@ -369,9 +373,9 @@ class UIGridPages(object):
         if self.source_words and self._indices:
             p = self._prev_page - 1
             (self.source_words[self._indices[p]:self._indices[p + 1]],
-             self.target_words[self._indices[p]:self._indices[p + 1]]) = self._ui_grid.get_values()
+                self.target_words[self._indices[p]:self._indices[p + 1]]) = self._ui_grid.get_values()
 
-    def _set_grid_page(self, grid_page: dict) -> None:
+    def _set_grid_page(self, grid_page: dict | None) -> None:
         if grid_page is None: grid_page = {}
         self._page_number = grid_page.get('page', 1)
         self._page_size = grid_page.get('rowsPerPage', CONFIG.grid_options[2])

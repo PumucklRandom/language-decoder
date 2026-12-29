@@ -1,5 +1,6 @@
 host: '127.0.0.1'
 port: 8080
+proxy: null  # 'http://ip-address:port'
 title: 'LanguageDecoder'
 favicon: 'pages/ui/icon/LD-icon.png'
 dark: true
@@ -22,18 +23,21 @@ size_bias: 26.1
 size_fct: 8.92
 size_min: 50
 size_max: 205
-table_options: [10, 15, 20, 25, 30, 50, 0]
-grid_options: [100, 150, 200, 250, 300, 'All']
+table_options: !tuple [10, 15, 20, 25, 30, 50, 0]
+grid_options: !tuple [100, 150, 200, 250, 300, 'All']
 
-api_url: 'https://openrouter.ai/api/v1'
-api_key: 'c2stb3ItdjEtMjFjZDU1NTg2M2I0ZWU4Mzg0MTI4MmEwNzA4ZTk2OGFjY2RmNmQyYmEzNzRlZGJhYmQyNzUxNjRmNWMyYzI3Mw=='
+api_url: ''
+api_key: ''
+model_types: !tuple ['Gemma', 'Gemini']
+model_min_version: '3.5'
 model_seed: 0
 model_temp: 0.0
 model_context: 32_000
 model_age: 12  # in months
 
-char_limit: 2_500
-word_limit: 1_000
+trans_char_limit: 2500
+trans_word_limit: 500
+upload_word_limit: 1_000
 
 Upload:
     auto_upload: true

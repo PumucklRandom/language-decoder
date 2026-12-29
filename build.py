@@ -53,10 +53,11 @@ logging.basicConfig(
 logger = logging.getLogger('build')
 
 # Default configuration
-VERSION = '0.13.2.2'
+VERSION = '0.13.3.0'
 APP_NAME = 'LanguageDecoder'
 VERSION_RC_PATH = './_data/version.rc'
 DESKTOP_PATH = './_data/.desktop'
+PYPROJECT_PATH = './pyproject.toml'
 UNBLOCK_PATH = './_data/unblock.bat'
 README_PATH = './_data/readme.txt'
 PW_PATH = './_data/password.txt'
@@ -71,29 +72,36 @@ def update_version() -> bool:
 
     return: True if update succeeded, False otherwise
     """
-    try:
-        with open(VERSION_RC_PATH, 'r+') as file:
-            content = file.read()
-            content = re.sub(r'(\d+\.\d+\.\d+\.\d+)', VERSION, content)
-            content = re.sub(r'(\d+, \d+, \d+, \d+)', VERSION.replace('.', ', '), content)
-            file.seek(0)
-            file.truncate()
-            file.write(content)
+    # try:
+    with open(VERSION_RC_PATH, 'r+') as file:
+        content = file.read()
+        content = re.sub(r'(\d+\.\d+\.\d+\.\d+)', VERSION, content)
+        content = re.sub(r'(\d+, \d+, \d+, \d+)', VERSION.replace('.', ', '), content)
+        file.seek(0)
+        file.truncate()
+        file.write(content)
 
-        with open(DESKTOP_PATH, 'r+') as file:
-            content = file.read()
-            content = re.sub(r'(?<=Version=).*$', VERSION, content, flags = re.MULTILINE)
-            content = re.sub(r'(?<=Name=).*$', APP_NAME, content, flags = re.MULTILINE)
-            content = re.sub(r'(?<=\./)[\w-]+', APP_NAME, content, flags = re.MULTILINE)
-            file.seek(0)
-            file.truncate()
-            file.write(content)
+    with open(DESKTOP_PATH, 'r+') as file:
+        content = file.read()
+        content = re.sub(r'(?<=Version=).*$', VERSION, content, flags = re.MULTILINE)
+        content = re.sub(r'(?<=Name=).*$', APP_NAME, content, flags = re.MULTILINE)
+        content = re.sub(r'(?<=\./)[\w-]+', APP_NAME, content, flags = re.MULTILINE)
+        file.seek(0)
+        file.truncate()
+        file.write(content)
 
-        logger.info(f'Updated version to {VERSION}')
-        return True
-    except Exception:
-        logger.error(f'Failed to update version:\n{traceback.format_exc()}')
-        return False
+    with open(PYPROJECT_PATH, 'r+') as file:
+        content = file.read()
+        content = re.sub(r'(?<=version = ).*$', f'"{VERSION}"', content, flags = re.MULTILINE)
+        file.seek(0)
+        file.truncate()
+        file.write(content)
+
+    logger.info(f'Updated version to {VERSION}')
+    return True
+    # except Exception:
+    #     logger.error(f'Failed to update version:\n{traceback.format_exc()}')
+    #     return False
 
 
 def rm_app_build() -> bool:
@@ -104,41 +112,41 @@ def rm_app_build() -> bool:
     return: True if removal succeeded, False otherwise
     """
     paths_to_remove = ('./build', './dist', f'./{APP_NAME}.spec')
-    try:
-        for path in paths_to_remove:
-            if os.path.isdir(path):
-                logger.info(f'Removing directory: {path}')
-                shutil.rmtree(path)
-            elif os.path.islink(path) or os.path.isfile(path):
-                logger.info(f'Removing file: {path}')
-                os.remove(path)
-        return True
-    except Exception:
-        logger.warning(f'Failed to remove previous build:\n{traceback.format_exc()}')
-        return False
+    # try:
+    for path in paths_to_remove:
+        if os.path.isdir(path):
+            logger.info(f'Removing directory: {path}')
+            shutil.rmtree(path)
+        elif os.path.islink(path) or os.path.isfile(path):
+            logger.info(f'Removing file: {path}')
+            os.remove(path)
+    return True
+    # except Exception:
+    #     logger.warning(f'Failed to remove previous build:\n{traceback.format_exc()}')
+    #     return False
 
 
 def app_as_native() -> None:
     """
     Modify config for native app.
     """
-    try:
-        with open(f'./dist/{APP_NAME}/_internal/backend/config/config.yml', 'r+') as file:
-            lines = file.readlines()
-            file.seek(0)
-            file.truncate()
-            for line in lines:
-                if line.startswith('native: false'):
-                    file.write(line.replace('false', 'true', 1))
-                elif line.startswith('window_size: null'):
-                    file.write(line.replace('null', '[1600, 900]', 1))
-                else:
-                    file.write(line)
+    # try:
+    with open(f'./dist/{APP_NAME}/_internal/backend/config/config.yml', 'r+') as file:
+        lines = file.readlines()
+        file.seek(0)
+        file.truncate()
+        for line in lines:
+            if line.startswith('native: false'):
+                file.write(line.replace('false', 'true', 1))
+            elif line.startswith('window_size: null'):
+                file.write(line.replace('null', '[1600, 900]', 1))
+            else:
+                file.write(line)
 
-        shutil.copy(UNBLOCK_PATH, f'./dist/{APP_NAME}/{os.path.basename(UNBLOCK_PATH)}')
-        shutil.copy(README_PATH, f'./dist/{APP_NAME}/{os.path.basename(README_PATH)}')
-    except Exception:
-        logger.warning(f'Failed to configure app as native:\n{traceback.format_exc()}')
+    shutil.copy(UNBLOCK_PATH, f'./dist/{APP_NAME}/{os.path.basename(UNBLOCK_PATH)}')
+    shutil.copy(README_PATH, f'./dist/{APP_NAME}/{os.path.basename(README_PATH)}')
+    # except Exception:
+    #     logger.warning(f'Failed to configure app as native:\n{traceback.format_exc()}')
 
 
 def build_app() -> bool:
@@ -167,18 +175,18 @@ def build_app() -> bool:
     else:
         cmd.extend(['--exclude-module', 'pywebview'])
 
-    try:
-        logger.info('Building application with PyInstaller...')
-        pyinstaller_run(cmd)
-        if sys.platform == 'linux':
-            shutil.copy(DESKTOP_PATH, f'./dist/{APP_NAME}/{APP_NAME}.desktop')
-        elif NATIVE:
-            app_as_native()
-        logger.info('Build completed successfully')
-        return True
-    except Exception:
-        logger.error(f'Build failed with exception:\n{traceback.format_exc()}')
-        return False
+    # try:
+    logger.info('Building application with PyInstaller...')
+    pyinstaller_run(cmd)
+    if sys.platform == 'linux':
+        shutil.copy(DESKTOP_PATH, f'./dist/{APP_NAME}/{APP_NAME}.desktop')
+    elif NATIVE:
+        app_as_native()
+    logger.info('Build completed successfully')
+    return True
+    # except Exception:
+    #     logger.error(f'Build failed with exception:\n{traceback.format_exc()}')
+    #     return False
 
 
 def get_password() -> str:
@@ -187,17 +195,17 @@ def get_password() -> str:
 
     return: Password string or empty string if file not found or error occurs
     """
-    try:
-        if not os.path.isfile(PW_PATH):
-            logger.warning(f'Password file not found: {PW_PATH}')
-            return ''
-
-        with open(file = PW_PATH, mode = 'r', encoding = 'utf-8') as file:
-            password = file.read().strip()
-            return password
-    except Exception:
-        logger.error(f'Could not load password from: {PW_PATH}\n{traceback.format_exc()}')
+    # try:
+    if not os.path.isfile(PW_PATH):
+        logger.warning(f'Password file not found: {PW_PATH}')
         return ''
+
+    with open(file = PW_PATH, mode = 'r', encoding = 'utf-8') as file:
+        password = file.read().strip()
+        return password
+    # except Exception:
+    #     logger.error(f'Could not load password from: {PW_PATH}\n{traceback.format_exc()}')
+    #     return ''
 
 
 def sign_app() -> bool:
@@ -234,14 +242,14 @@ def sign_app() -> bool:
         exe_path
     ]
 
-    try:
-        logger.info('Signing executable...')
-        subprocess.run(cmd, check = True)
-        logger.info('Signing completed successfully')
-        return True
-    except Exception:
-        logger.error(f'Signing failed with exception:\n{traceback.format_exc()}')
-        return False
+    # try:
+    logger.info('Signing executable...')
+    subprocess.run(cmd, check = True)
+    logger.info('Signing completed successfully')
+    return True
+    # except Exception:
+    #     logger.error(f'Signing failed with exception:\n{traceback.format_exc()}')
+    #     return False
 
 
 def zip_app() -> bool:
@@ -262,25 +270,25 @@ def zip_app() -> bool:
         logger.error(f'Source directory not found: {SOURCE_DIR}')
         return False
 
-    try:
-        if os.path.isfile(zip_file_path):
-            logger.info(f'Removing existing zip file: {zip_file_path}')
-            os.remove(zip_file_path)
+    # try:
+    if os.path.isfile(zip_file_path):
+        logger.info(f'Removing existing zip file: {zip_file_path}')
+        os.remove(zip_file_path)
 
-        source_path = pathlib.Path(SOURCE_DIR).expanduser()  # .resolve(strict = True)
+    source_path = pathlib.Path(SOURCE_DIR).expanduser()  # .resolve(strict = True)
 
-        logger.info(f'Creating zip archive: {zip_file_path}')
-        with zipfile.ZipFile(file = zip_file_path, mode = 'w', compression = zipfile.ZIP_DEFLATED) as zf:
-            file_count = 0
-            for file_path in source_path.rglob('*'):
-                zf.write(file_path, file_path.relative_to(source_path.parent))
-                file_count += 1
+    logger.info(f'Creating zip archive: {zip_file_path}')
+    with zipfile.ZipFile(file = zip_file_path, mode = 'w', compression = zipfile.ZIP_DEFLATED) as zf:
+        file_count = 0
+        for file_path in source_path.rglob('*'):
+            zf.write(file_path, file_path.relative_to(source_path.parent))
+            file_count += 1
 
-        logger.info(f'Zip archive created with {file_count} files')
-        return True
-    except Exception:
-        logger.error(f'Failed to create zip archive:\n{traceback.format_exc()}')
-        return False
+    logger.info(f'Zip archive created with {file_count} files')
+    return True
+    # except Exception:
+    #     logger.error(f'Failed to create zip archive:\n{traceback.format_exc()}')
+    #     return False
 
 
 def main() -> int:

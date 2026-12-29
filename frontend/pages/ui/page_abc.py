@@ -53,8 +53,8 @@ class Page(ABC):
         return self._URL
 
     def __init__(self) -> None:
-        self.state: State = None  # type: ignore
-        self.word_limit: int = CONFIG.word_limit
+        self.state: State | None = None
+        self.word_limit: int = CONFIG.upload_word_limit
         self.max_file_size: int = self.word_limit * 50
         self.max_decode_size: int = self.max_file_size * 2
         self.auto_upload: bool = CONFIG.Upload.auto_upload
@@ -89,7 +89,7 @@ class Page(ABC):
         if self.state.user_uuid == '': self.state.user_uuid = app.storage.browser.get('id')
         if self.decoder is None: self.state.decoder = LanguageDecoder(user_uuid = self.state.user_uuid)
         self.settings.load()
-        if self.state.ui_labels is None: self.get_ui_labels()
+        if self.UI_LABELS is None: self.get_ui_labels()
         ui.dark_mode().set_value(self.settings.app.dark_mode)
 
     @catch
@@ -98,7 +98,7 @@ class Page(ABC):
 
     @staticmethod
     @catch
-    def goto(url: str, call: Callable = None) -> None:
+    def goto(url: str, call: Callable | None = None) -> None:
         if call:
             call()
         if url == 'back':
