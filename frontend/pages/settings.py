@@ -189,7 +189,8 @@ class Settings(Page):
             ui.separator()
             ui.checkbox(self.UI_LABELS.SETTINGS.App_settings.text[3]) \
                 .style('min-width:240px').bind_value(self.settings.app, 'reformatting')
-            ui.select(label = self.UI_LABELS.SETTINGS.App_settings.text[4],
+            ui.select(
+                label = self.UI_LABELS.SETTINGS.App_settings.text[4],
                 options = self.decoder.models) \
                 .style('min-width:380px; font-size:12pt') \
                 .props('options-dense outlined') \

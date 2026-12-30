@@ -307,8 +307,7 @@ class UIGridPages(object):
             ui.select(
                 options = list(CONFIG.grid_options),
                 value = CONFIG.grid_options[2],
-                on_change = self._repage
-            ) \
+                on_change = self._repage) \
                 .classes(bot_right(5, 350)) \
                 .style('width:60px; font-size:11pt') \
                 .props('dense options-dense borderless popup-content-style="font-size: 10.5pt"') \
@@ -317,8 +316,7 @@ class UIGridPages(object):
                 min = 1, max = 1,
                 direction_links = True,
                 value = self._page_number,
-                on_change = self._scroll
-            ) \
+                on_change = self._scroll) \
                 .classes(bot_right(10, 0)) \
                 .style('width:350px') \
                 .props('max-pages="8"') \

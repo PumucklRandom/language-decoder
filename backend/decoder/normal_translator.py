@@ -12,7 +12,7 @@ NORMAL_TRANSLATOR = 'Google Translate'
 
 class NormalTranslator(object):
     """
-    NormalTranslator is used to provide a simple interface for normal translators like GoogleTranslate.
+    NormalTranslator is used to provide a simple interface for normal translators like GoogleTranslator.
     """
 
     __slots__ = (

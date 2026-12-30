@@ -1,5 +1,4 @@
 import os
-from google import genai
 from pprint import PrettyPrinter
 from backend.decoder.neural_translator import NeuralTranslator
 from backend.config.config import CONFIG
@@ -33,6 +32,8 @@ target_words = translator.translate_batch(source_words = source_words)
 # system_instruction: define task and rules
 # contents: provide the text e.g. CSV input for the translation process
 
+# from google import genai
+#
 # print(f'Translate words with: {MODEL_NAME}')
 # response = translator._client.models.generate_content(
 #     model = translator.models.get(MODEL_NAME),  # type: ignore[union-attr]
