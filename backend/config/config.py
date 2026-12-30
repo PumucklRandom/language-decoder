@@ -7,6 +7,12 @@ from backend.logger.logger import logger, stream_handler
 
 FILE_DIR = os.path.dirname(os.path.relpath(__file__))
 
+USER_SETTINGS = {
+    'source_language': 'auto',
+    'target_language': 'english',
+    'dict_name': None
+}
+
 # Definition of the static Config
 Config = namedtuple(
     'Config', (

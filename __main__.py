@@ -1,10 +1,9 @@
 from frontend import interface
-
-# from multiprocessing import freeze_support
+from multiprocessing import freeze_support
 
 
 def main() -> None:
-    # freeze_support()
+    freeze_support()
     interface.build()
     interface.run()
 

@@ -24,6 +24,12 @@ class Upload(Page):
         self._counter_label: str = f'0/{self.word_limit}'
 
     @catch
+    def _save_language_select(self) -> None:
+        self.settings.user['source_language'] = self.decoder.source_language
+        self.settings.user['target_language'] = self.decoder.target_language
+        self.settings.save()
+
+    @catch
     def _clear_text(self) -> None:
         self.state.title = ''
         self.decoder.source_text = ''
@@ -45,12 +51,12 @@ class Upload(Page):
     def _decode(self) -> None:
         if self.decoder.source_text:
             self.state.decode = True
-            self.goto(URLS.DECODING)
+            self.goto(URLS.DECODING, call = self._save_language_select)
 
     @catch
     def _on_upload_reject(self) -> None:
         ui.notify(f'{self.UI_LABELS.UPLOAD.Messages.reject} {self.max_file_size / 10 ** 3} KB.',
-                  type = 'warning', position = 'top')
+            type = 'warning', position = 'top')
 
     @catch
     async def _upload_handler(self, event: events.UploadEventArguments) -> None:
@@ -73,16 +79,16 @@ class Upload(Page):
     def _header(self) -> None:
         with ui.header():
             ui.button(text = self.UI_LABELS.UPLOAD.Header.start_page,
-                      on_click = lambda: self.goto(URLS.START))
+                on_click = lambda: self.goto(URLS.START, call = self._save_language_select))
             ui.label(text = self.UI_LABELS.UPLOAD.Header.upload) \
                 .classes('absolute-center').style('font-size:14pt')
-
             ui.space()
             ui.button(text = self.UI_LABELS.UPLOAD.Header.decoding,
-                      on_click = lambda: self.goto(URLS.DECODING))
+                on_click = lambda: self.goto(URLS.DECODING, call = self._save_language_select))
             ui.button(text = self.UI_LABELS.UPLOAD.Header.dictionaries,
-                      on_click = lambda: self.goto(URLS.DICTIONARIES))
-            ui.button(icon = 'settings', on_click = lambda: self.goto(URLS.SETTINGS))
+                on_click = lambda: self.goto(URLS.DICTIONARIES, call = self._save_language_select))
+            ui.button(icon = 'settings',
+                on_click = lambda: self.goto(URLS.SETTINGS, call = self._save_language_select))
 
     @catch
     def _center(self) -> None:
@@ -117,10 +123,15 @@ class Upload(Page):
     @catch
     def _language_selector(self) -> None:
         languages = self.decoder.get_supported_languages()
+        source_options = ['auto'] + languages
+        saved_source = self.settings.user.get('source_language', 'auto')
+        saved_target = self.settings.user.get('target_language', 'english')
+        self.decoder.source_language = saved_source if saved_source in source_options else 'auto'
+        self.decoder.target_language = saved_target if saved_target in languages else 'english'
         with ui.row().classes(bot_left(10, 10, 'px', '%')):
             ui.select(
                 label = self.UI_LABELS.UPLOAD.Footer.source,
-                options = ['auto'] + languages,
+                options = source_options,
                 with_input = True) \
                 .style('min-width:200px; font-size:12pt') \
                 .props('dense options-dense outlined popup-content-style="font-size: 11pt"') \

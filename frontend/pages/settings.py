@@ -195,7 +195,6 @@ class Settings(Page):
                 .props('options-dense outlined') \
                 .bind_value(self.settings.app, 'model_name')
             ui.separator()
-            # ui.label(text = self.UI_LABELS.SETTINGS.App_settings.text[5])
             ui.button(text = self.UI_LABELS.SETTINGS.App_settings.check, on_click = self._connection_check)
         ui.separator()
         with ui.button(text = self.UI_LABELS.SETTINGS.App_settings.reload, on_click = ui.navigate.reload):
