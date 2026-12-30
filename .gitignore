@@ -13,6 +13,4 @@ logs
 *.lock
 *.zip
 # Exceptions
-!requirements.txt
-!requirements-dev.txt
 !prompt.txt
