@@ -42,7 +42,6 @@ class PDF(object):
                  page_lim: int = 2,
                  tab_size: int = 4,
                  page_sep: bool = False) -> None:
-
         """
         :param font_path: path to the font used for the pdf (monospace font recommended)
         :param new_line: new line string
@@ -133,16 +132,16 @@ class PDF(object):
                     # add the title to the top of the first front page
                     self._fpdf.set_font(family = 'Noto', size = self.title_size)
                     self._fpdf.cell(text = pdf_title, w = self.width, h = self.title_height,
-                                    new_x = 'LMARGIN', new_y = 'NEXT')
+                        new_x = 'LMARGIN', new_y = 'NEXT')
                     self._fpdf.cell(text = '', w = self.width, h = self.header_height - self.title_height,
-                                    new_x = 'LMARGIN', new_y = 'NEXT')
+                        new_x = 'LMARGIN', new_y = 'NEXT')
                     # write formatted page
                     self._fpdf.set_font(family = 'Noto', size = self.font_size)
                     self._fpdf.multi_cell(text = page, w = self.width, h = self.line_height)
                 elif self.pps * p % 2 < 1.:  # front pages
                     # add space to the top of the front pages
                     self._fpdf.cell(text = '', w = self.width, h = self.header_height,
-                                    new_x = 'LMARGIN', new_y = 'NEXT')
+                        new_x = 'LMARGIN', new_y = 'NEXT')
                     # write formatted page
                     self._fpdf.multi_cell(text = page, w = self.width, h = self.line_height)
                 else:  # back pages
@@ -154,8 +153,8 @@ class PDF(object):
             raise PDFFormatterError(message)
 
     @catch(PDFFormatterError)
-    def convert2pdf(self, title: str = '', source_words: list[str] = None,
-                    target_words: list[str] = None) -> Union[None, bytes, str]:
+    def convert2pdf(self, title: str = '', source_words: list[str] | None = None,
+                    target_words: list[str] | None = None) -> Union[None, bytes, str]:
         pdf_lines = self._format_lines(source_words = source_words, target_words = target_words)
         pdf_pages = self._format_pages(pdf_lines = pdf_lines)
         logger.info(f'Formatted PDF file with {len(pdf_pages)} pages.')

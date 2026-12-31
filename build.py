@@ -53,10 +53,11 @@ logging.basicConfig(
 logger = logging.getLogger('build')
 
 # Default configuration
-VERSION = '0.13.2.2'
+VERSION = '0.14.0.0'
 APP_NAME = 'LanguageDecoder'
 VERSION_RC_PATH = './_data/version.rc'
 DESKTOP_PATH = './_data/.desktop'
+PYPROJECT_PATH = './pyproject.toml'
 UNBLOCK_PATH = './_data/unblock.bat'
 README_PATH = './_data/readme.txt'
 PW_PATH = './_data/password.txt'
@@ -85,6 +86,13 @@ def update_version() -> bool:
             content = re.sub(r'(?<=Version=).*$', VERSION, content, flags = re.MULTILINE)
             content = re.sub(r'(?<=Name=).*$', APP_NAME, content, flags = re.MULTILINE)
             content = re.sub(r'(?<=\./)[\w-]+', APP_NAME, content, flags = re.MULTILINE)
+            file.seek(0)
+            file.truncate()
+            file.write(content)
+
+        with open(PYPROJECT_PATH, 'r+') as file:
+            content = file.read()
+            content = re.sub(r'(?<=version = ).*$', f'"{VERSION}"', content, flags = re.MULTILINE)
             file.seek(0)
             file.truncate()
             file.write(content)

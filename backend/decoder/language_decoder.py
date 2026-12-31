@@ -6,7 +6,7 @@ from requests.exceptions import ConnectionError as HTTPConnectionError, ProxyErr
 from backend.error.error import DecoderError, NormalTranslatorError, NeuralTranslatorError, catch
 from backend.logger.logger import logger
 from backend.config.config import CONFIG, Regex
-from backend.decoder.normal_translator import NormalTranslator, GOOGLE_TRANSLATOR
+from backend.decoder.normal_translator import NormalTranslator, NORMAL_TRANSLATOR
 from backend.decoder.neural_translator import NeuralTranslator
 from backend.user_data.dictionaries import Dicts
 from backend.user_data.settings import Settings
@@ -52,7 +52,7 @@ class LanguageDecoder(object):
         self.dicts = Dicts(user_uuid = self.user_uuid)
         self.settings = Settings(user_uuid = self.user_uuid)
         self._normal_trans = NormalTranslator()
-        self._neural_trans = NeuralTranslator()
+        self._neural_trans = NeuralTranslator() if CONFIG.api_key.strip() else None
         # creates two groups, that matches anything inside the \s
         self.pattern = re.compile(r'\[\s*(\S[\S ]*\S)\s*(\S[\S ]*\S)\s*\]')
 
@@ -60,7 +60,6 @@ class LanguageDecoder(object):
         self._normal_trans.__config__(
             source_language = self.source_language,
             target_language = self.target_language,
-            proxies = self.settings.get_proxies(),
             endofs = self.regex.endofs,
             quotes = self.regex.quotes
         )
@@ -69,7 +68,6 @@ class LanguageDecoder(object):
         self._neural_trans.__config__(
             source_language = self.source_language,
             target_language = self.target_language,
-            proxies = self.settings.get_proxies(),
             endofs = self.regex.endofs,
             quotes = self.regex.quotes,
             model_name = self.model_name,
@@ -89,7 +87,7 @@ class LanguageDecoder(object):
 
     @property
     def models(self) -> list[str]:
-        return [GOOGLE_TRANSLATOR] + list(self._neural_trans.models.keys())
+        return [NORMAL_TRANSLATOR] + (list(self._neural_trans.models.keys()) if self._neural_trans else [])
 
     @catch(DecoderError)
     def get_supported_languages(self, show: bool = False) -> list[str]:
@@ -99,8 +97,8 @@ class LanguageDecoder(object):
         try:
             if self.model_name not in self.models:
                 logger.warning(f'"{self.model_name}" not found!')
-                self.model_name = GOOGLE_TRANSLATOR
-            if neural and self.model_name != GOOGLE_TRANSLATOR:
+                self.model_name = NORMAL_TRANSLATOR
+            if self._neural_trans and neural and self.model_name != NORMAL_TRANSLATOR:
                 self._set_neural_trans()
                 return self._neural_trans.translate_batch(source)
             self._set_normal_trans()
@@ -120,7 +118,7 @@ class LanguageDecoder(object):
         text = ' '.join(text.split()) + ' '
         # replace special characters with common ones
         for chars in self.settings.replacements.keys():
-            text = text.replace(chars, self.settings.replacements.get(chars))
+            text = text.replace(chars, self.settings.replacements.get(chars, ''))
         if self.regex.quotes and self.regex.close and self.regex.endofs:
             # swap quotes/brackets with EndOfSentence marks if quotes/brackets are followed by EndOfSentence marks
             text = re.sub(rf'([{self.regex.quotes}{self.regex.close}])\s*([{self.regex.endofs}])', r'\2\1', text)
@@ -226,7 +224,7 @@ class LanguageDecoder(object):
 
     @catch(DecoderError)
     def apply_dict(self) -> None:
-        if not self.dicts.dict_name: return None
+        if not self.dicts.dict_name: return
         self.dicts.load()
         dictionary = self.dicts.dictionaries.get(self.dicts.dict_name, {})
         target_words = self.target_words.copy()
@@ -239,7 +237,6 @@ class LanguageDecoder(object):
                 target_word = dictionary.get(source_strip)
             # add missing marks from source word to target word
             self.target_words.append(self._wrap_word(source_word = source_word, target_word = target_word))
-        return None
 
     @catch(DecoderError)
     def find_replace(self, find: str, repl: str) -> None:

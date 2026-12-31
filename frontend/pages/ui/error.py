@@ -1,4 +1,4 @@
-import asyncio
+import inspect
 import traceback
 import functools
 from nicegui import ui
@@ -8,7 +8,7 @@ from frontend.pages.ui.config import UI_LABELS
 
 
 def catch(func: Callable) -> Callable:
-    if asyncio.iscoroutinefunction(func):
+    if inspect.iscoroutinefunction(func):
         @functools.wraps(func)
         async def async_wrapper(*args, **kwargs):
             try:

@@ -5,7 +5,7 @@ from uuid import UUID
 from typing import Union
 from backend.error.error import SettingsError, catch
 from backend.logger.logger import logger
-from backend.config.config import CONFIG, Regex
+from backend.config.config import CONFIG, Regex, USER_SETTINGS
 
 FILE_DIR = os.path.dirname(os.path.relpath(__file__))
 
@@ -19,6 +19,7 @@ class Settings(object):
         'replacements',
         'pdf_params',
         'regex',
+        'user',
         'json_date',
         'json_hash'
     )
@@ -36,11 +37,12 @@ class Settings(object):
         self.replacements: dict[str, str] = CONFIG.Replacements.copy()
         self.pdf_params: dict = CONFIG.Pdf_params._asdict()  # noqa
         self.regex: Regex = copy(CONFIG.Regex)
+        self.user: dict[str, str | None] = USER_SETTINGS.copy()
         self.json_date: float = 0.0
         self.json_hash: int = 0
 
     def _get_hash(self) -> int:
-        return hash(f'{self.app.get_values()}{self.replacements}{self.pdf_params}{self.regex}')
+        return hash(f'{self.app.get_values()}{self.replacements}{self.pdf_params}{self.regex}{self.user}')
 
     @catch(SettingsError)
     def load(self) -> None:
@@ -58,6 +60,7 @@ class Settings(object):
         self.replacements = data.get('replacements', self.replacements)
         self.pdf_params = data.get('pdf_params', self.pdf_params)
         self.regex = Regex(**data.get('regex', self.regex))
+        self.user = data.get('user', self.user)
 
         self.json_date = os.path.getmtime(self.json_path)
         self.json_hash = self._get_hash()
@@ -75,6 +78,7 @@ class Settings(object):
             'replacements': self.replacements,
             'pdf_params': self.pdf_params,
             'regex': self.regex._asdict(),
+            'user': self.user,
         }
         with open(file = self.json_path, mode = 'w', encoding = 'utf-8') as file:
             json.dump(data, file, ensure_ascii = False, indent = 4)
@@ -83,10 +87,6 @@ class Settings(object):
         self.json_hash = json_hash
         logger.info('Saved settings')
 
-    @catch(SettingsError)
-    def get_proxies(self) -> dict:
-        return {'http': self.app.http, 'https': self.app.https}
-
 
 class App:
     __slots__ = (
@@ -94,9 +94,7 @@ class App:
         'show_tips',
         'language',
         'reformatting',
-        'model_name',
-        'http',
-        'https'
+        'model_name'
     )
 
     def __init__(self,
@@ -105,8 +103,7 @@ class App:
                  language: str = CONFIG.App.language,
                  reformatting: bool = CONFIG.App.reformatting,
                  model_name: str = CONFIG.App.model_name,
-                 http: str = '',
-                 https: str = '') -> None:
+                 **kwargs) -> None:
         """
         Class wrapping for the app settings
         """
@@ -115,8 +112,6 @@ class App:
         self.language = language
         self.reformatting = reformatting
         self.model_name = model_name
-        self.http = http
-        self.https = https
 
     def as_dict(self):
         return {slot: self.__getattribute__(slot) for slot in self.__slots__}

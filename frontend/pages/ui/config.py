@@ -12,14 +12,15 @@ from backend.config.config import CONFIG
 
 FILE_DIR = os.path.dirname(os.path.relpath(__file__))
 os.environ['WEBVIEW2_USER_DATA_FOLDER'] = './_internal/webview'
+# app.native.start_args['gui'] = 'win32'
+app.native.start_args['icon'] = './frontend/pages/ui/icon/LD-icon.ico'
 # app.native.start_args['private_mode'] = CONFIG.native
 # app.native.start_args['storage_path'] = './_internal/backend/user_data/cookies'
-# app.native.window_args['background_color'] = COLORS.DARK_PAGE.VAL
-# app.native.settings['OPEN_EXTERNAL_LINKS_IN_BROWSER'] = True  # zoomable
-app.native.start_args['icon'] = './frontend/pages/ui/icon/LD-icon.png'
 app.native.window_args['text_select'] = CONFIG.native
 app.native.window_args['zoomable'] = CONFIG.native
+# app.native.window_args['background_color'] = COLORS.DARK_PAGE.VAL
 app.native.settings['ALLOW_DOWNLOADS'] = CONFIG.native
+# app.native.settings['OPEN_EXTERNAL_LINKS_IN_BROWSER'] = True  # zoomable
 app.storage.max_tab_storage_age = CONFIG.session_time
 app.add_static_file(
     local_file = os.path.join(FILE_DIR, '../../../backend/fonts/RobotoMono/RobotoMono.ttf'),
@@ -74,7 +75,7 @@ PRIME_LIGHT = Color('prime-light', '#A0DEDE')
 
 Colors = namedtuple(
     'Colors', ('PRIMARY', 'SECONDARY', 'ACCENT', 'DARK', 'DARK_PAGE', 'POSITIVE', 'NEGATIVE', 'INFO', 'WARNING',
-               'ORANGE', 'GREY1', 'GREY4', 'GREY10', 'BLUE_GREY1', 'BLUE_GREY10', 'PRIME_DARK', 'PRIME_LIGHT')
+        'ORANGE', 'GREY1', 'GREY4', 'GREY10', 'BLUE_GREY1', 'BLUE_GREY10', 'PRIME_DARK', 'PRIME_LIGHT')
 )
 
 COLORS = Colors(
@@ -98,8 +99,8 @@ COLORS = Colors(
 )
 
 app.colors(primary = COLORS.PRIMARY.VAL, secondary = COLORS.SECONDARY.VAL, accent = COLORS.ACCENT.VAL,
-           dark = COLORS.DARK.VAL, dark_page = COLORS.DARK_PAGE.VAL, positive = COLORS.POSITIVE.VAL,
-           negative = COLORS.NEGATIVE.VAL, info = COLORS.INFO.VAL, warning = COLORS.WARNING.VAL)
+    dark = COLORS.DARK.VAL, dark_page = COLORS.DARK_PAGE.VAL, positive = COLORS.POSITIVE.VAL,
+    negative = COLORS.NEGATIVE.VAL, info = COLORS.INFO.VAL, warning = COLORS.WARNING.VAL)
 
 
 class JS:

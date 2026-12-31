@@ -24,6 +24,11 @@ class Dictionaries(Page):
         self._rename: bool = False
 
     @catch
+    def _save_dict_select(self) -> None:
+        self.settings.user['dict_name'] = self.dicts.dict_name
+        self.settings.save()
+
+    @catch
     def _select_table(self) -> None:
         if not self._ui_selector.value:
             self._deselect_table()
@@ -68,6 +73,7 @@ class Dictionaries(Page):
     def _save_dict(self) -> None:
         self._get_dict_values()
         self.dicts.save()
+        self._save_dict_select()
 
     @catch
     def _delete_table(self) -> None:
@@ -112,7 +118,7 @@ class Dictionaries(Page):
     @catch
     def _on_upload_reject(self) -> None:
         ui.notify(f'{self.UI_LABELS.DICTIONARY.Messages.reject} {self.max_file_size / 10 ** 3} KB.',
-                  type = 'warning', position = 'top')
+            type = 'warning', position = 'top')
 
     @catch
     async def _upload_handler(self, event: events.UploadEventArguments) -> None:
@@ -143,7 +149,7 @@ class Dictionaries(Page):
     def _header(self) -> None:
         with ui.header():
             with ui.button(icon = 'keyboard_backspace',
-                           on_click = lambda: self.goto('back', call = self._save_dict)):
+                    on_click = lambda: self.goto('back', call = self._save_dict)):
                 if self.show_tips: ui.tooltip(self.UI_LABELS.DICTIONARY.Tips.back)
             ui.label(self.UI_LABELS.DICTIONARY.Header.dictionaries) \
                 .classes('absolute-center').style('font-size:14pt')
@@ -153,6 +159,8 @@ class Dictionaries(Page):
     @catch
     def _center(self) -> None:
         self.dicts.load()
+        if self.settings.user.get('dict_name') in self.dicts.dictionaries:
+            self.dicts.dict_name = self.settings.user.get('dict_name')
         with ui.column().classes('w-full items-center'):
             self._selector()
             with ui.card().classes('items-center').style('width:700px'):
@@ -207,7 +215,7 @@ class Dictionaries(Page):
         with ui.footer():
             ui.space()
             with ui.button(text = self.UI_LABELS.DICTIONARY.Footer.import_,
-                           on_click = lambda: self._ui_upload.run_method('pickFiles')):
+                    on_click = lambda: self._ui_upload.run_method('pickFiles')):
                 if self.show_tips: ui.tooltip(self.UI_LABELS.DICTIONARY.Tips.import_)
             ui.space()
             with ui.button(icon = 'save', on_click = self._save_dict):

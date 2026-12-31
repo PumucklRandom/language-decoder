@@ -2,10 +2,10 @@
 
 ## Language Decoder
 
-The LanguageDecoder translates a given text from the source language to a desired target language word by word (
-decoding). For this purpose, the Google translator is used in the backend
-(Or alternatively an experimental LLM translator). To improve the translation, a dictionary can be created to
-automatically correct common translation errors. Afterwards, the decoded text can be exported to a PDF file.
+The LanguageDecoder translates a given text from the source language to a desired target language word by word
+(decoding). For this purpose, the Google translator is used in the backend (Or alternatively with Google AI Studio
+LLMs). To improve the translation, a dictionary can be created to automatically correct common translation errors.
+Afterwards, the decoded text can be exported to a PDF file.
 
 The LanguageDecoder can also be used to create language learning lessons based on
 the [Birkenbihl approach.](https://blog.brain-friendly.com/easy-language-learning-by-vera-f-birkenbihl-the-decoding-method/)
@@ -28,7 +28,7 @@ cd language-decoder
 ```
 
 ```
-pip install -r requirements.txt
+uv sync
 ```
 
 ```
@@ -41,12 +41,20 @@ For Linux (browser interface)  use `LanguageDecoder-lx.zip`, extract the files a
 For Windows (window interface) use `LanguageDecoder-native.zip`, extract the files and execute `LanguageDecoder.exe`.
 
 With the build.py file you can create your own local desktop application.\
-(Install packages from `requirements-dev.txt`)
+(Install packages with `uv sync --extra dev`)
 
 The LanguageDecoder requires a common modern browser such as Edge, Chrome or Firefox and a free port on localhost port
 8080 (`127.0.0.1:8080`). If this port is occupied, the IP address and the port can be adjusted as desired in the config
 file: `language-decoder/backend/config/config.yml`; For the desktop application:
 `LanguageDecoder/_internal/backend/config/config.yml`
+
+To use the translation feature with the LLMs from Google AI Studio, a free API key can be obtained
+from [Google AI Studio](https://aistudio.google.com/). ⁠ Add this API key to the config file
+`language-decoder/backend/config/config.yml` or `LanguageDecoder/_internal/backend/config/config.yml` respectively.
+
+```
+api_key: '*'
+```
 
 ### Known issues
 
@@ -55,7 +63,5 @@ Windows Security may block the desktop application. Workaround: Run `unblock.bat
 ### Credits
 
 [Nicegui](https://nicegui.io/) for the grafical user interface\
-[OpenRouter](https://openrouter.ai/) for the access of Large Language Models\
-[Deep Translator](https://github.com/nidhaloff/deep-translator/) for the language translation\
 [FPDF2](https://github.com/py-pdf/fpdf2/) for the pdf creation\
 [TextStudio](https://www.textstudio.com/) for the application icon
