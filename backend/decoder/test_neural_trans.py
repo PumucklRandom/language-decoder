@@ -5,7 +5,7 @@ from backend.config.config import CONFIG
 
 pp = PrettyPrinter(indent = 4)
 
-MODEL_NAME = 'Gemini 3.5 Flash Lite'
+MODEL_NAME = 'Gemma 4 31B IT'  # Gemini 3.5 Flash Lite
 base_path = r'./'
 prompt_path = os.path.join(base_path, 'prompt.txt')
 source_path = os.path.join(base_path, 'source.txt')
@@ -29,17 +29,19 @@ NeuralTranslator.PROMPT = NeuralTranslator._load_prompt(prompt_path = prompt_pat
 
 target_words = translator.translate_batch(source_words = source_words)
 
-# system_instruction: define task and rules
-# contents: provide the text e.g. CSV input for the translation process
-
 # from google import genai
+# from neural_translator import TranslationResult
 #
 # print(f'Translate words with: {MODEL_NAME}')
+# # system_instruction: define task and rules
+# # contents: provide the text e.g. as table, which have to be translated
 # response = translator._client.models.generate_content(
 #     model = translator.models.get(MODEL_NAME),  # type: ignore[union-attr]
-#     contents = translator._to_csv(source_words),
+#     contents = translator._index_source(source_words),
 #     config = genai.types.GenerateContentConfig(
 #         system_instruction = translator._get_prompt(),
+#         response_mime_type = 'application/json',
+#         response_schema = TranslationResult,
 #         temperature = translator.model_temp,
 #         # top_k = 1,
 #         # top_p = 0.1,
@@ -47,7 +49,7 @@ target_words = translator.translate_batch(source_words = source_words)
 #     ),
 # )
 # target_words = translator._check_content(
-#     content = response.text,
-#     csv_len = len(source_words) + 1
+#     content = response.parsed,
+#     source_words = source_words
 # )
 pp.pprint(list(zip(source_words, target_words)))

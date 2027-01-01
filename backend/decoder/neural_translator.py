@@ -1,10 +1,9 @@
 import os
-import io
 import re
-import csv
 import traceback
 from google import genai
 from google.genai.errors import APIError, ClientError, ServerError
+from pydantic import BaseModel, Field
 from requests.exceptions import ConnectionError as HTTPConnectionError, ProxyError
 from backend.error.error import ConfigError, NeuralTranslatorError
 from backend.logger.logger import logger
@@ -12,6 +11,16 @@ from backend.config.config import CONFIG
 from backend.utils import utilities as utils
 
 FILE_DIR = os.path.dirname(os.path.relpath(__file__))
+
+
+class WordTranslation(BaseModel):
+    index: int = Field(description = '0-based index matching the input word')
+    source: str = Field(description = 'Exact original word with punctuation and capitalization')
+    target: str = Field(description = 'Literal contextual translation in the target language')
+
+
+class TranslationResult(BaseModel):
+    translations: list[WordTranslation]
 
 
 class NeuralTranslator(object):
@@ -127,20 +136,20 @@ class NeuralTranslator(object):
             logger.info(f'Translate words with: {self.model_name}')
             response = self._client.models.generate_content(
                 model = self.models.get(self.model_name),  # type: ignore[union-attr]
-                contents = self._to_csv(source_words),
+                contents = self._index_source(source_words = source_words),
                 config = genai.types.GenerateContentConfig(
                     system_instruction = self._get_prompt(),
+                    response_mime_type = 'application/json',
+                    response_schema = TranslationResult,
                     temperature = self.model_temp,
                     # top_k = 1,
                     # top_p = 0.1,
                     seed = self.model_seed
                 ),
             )
-            if not response.text: return source_words
-
             return self._check_content(
-                content = response.text,  # type: ignore[union-attr]
-                csv_len = len(source_words) + 1
+                content = response.parsed,  # type: ignore[union-attr]
+                source_words = source_words
             )
         except ProxyError as exception:
             message = 'Proxy Error! Check your proxy settings!'
@@ -168,37 +177,25 @@ class NeuralTranslator(object):
             logger.error(f'{message} with exception: {exception}\n{traceback.format_exc()}')
             raise NeuralTranslatorError(message, code = exception.code)
 
-    def _check_content(self, content: str, csv_len: int) -> list[str]:
-        # get only valid rows
-        valid_rows = [row for row in content.split('\n') if '\t' in row]
-        # if the first row does not start with 'Source\tTarget' then add it
-        if not valid_rows or not valid_rows[0].startswith('Source\tTarget'):
-            valid_rows.insert(0, 'Source\tTarget')
-        # ensure, that the list is as long as the input
-        valid_rows.extend([valid_rows[-1]] * (csv_len - len(valid_rows)))
-        # ensure, that the list is max length of the input
-        return self._from_csv('\n'.join(valid_rows[:csv_len]))
+    @staticmethod
+    def _index_source(source_words: list[str]) -> str:
+        return '\n'.join(f'{i}: {word}' for i, word in enumerate(source_words))
+
+    @staticmethod
+    def _check_content(content: TranslationResult, source_words: list[str]) -> list[str]:
+        if not content or not getattr(content, "translations", None): return source_words.copy()
+        seen: set[int] = set()  # match each index only once
+        target_words = source_words.copy()  # source words as fallback
+        length = len(source_words)
+        for item in content.translations:
+            if isinstance(item.index, int) and 0 <= item.index < length and item.index not in seen:
+                seen.add(item.index)
+                if item.target and item.target.strip():
+                    target_words[item.index] = item.target.strip()
+        return target_words
 
     def _get_prompt(self) -> str:
         return self.PROMPT.replace('<SOURCE>', self.source_language).replace('<TARGET>', self.target_language)
-
-    @staticmethod
-    def _to_csv(source_words: list[str]) -> str:
-        with io.StringIO() as io_string:
-            csv_writer = csv.writer(
-                io_string,
-                delimiter = '\t',
-                escapechar = '\\',
-                lineterminator = '\n',
-                quoting = csv.QUOTE_NONE
-            )
-            csv_writer.writerows([('Source', 'Target')] + list(zip(source_words)))
-            return io_string.getvalue()
-
-    @staticmethod
-    def _from_csv(csv_string: str) -> list[str]:
-        with io.StringIO(csv_string) as io_string:
-            return [row[-1] for row in csv.reader(io_string, delimiter = '\t')][1:]
 
     @classmethod
     def _load_prompt(cls, prompt_path: str = 'prompt.txt') -> str:
