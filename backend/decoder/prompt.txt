@@ -6,7 +6,7 @@ A numbered list of words from a continuous text (`index: word`).
 Rules:
 - Read the entire sequence for context so each word fits grammatically into the sentence.
 - Return exactly one entry per input index, preserving the exact `index` and `source` string
-  (including punctuation and capitalization). Never merge, split, skip, or reorder entries.
+  (and mirroring punctuation and capitalization in `target`). Never merge, split, skip, or reorder entries.
 - Grammatical inflection: Adapt articles, pronouns, adjectives, and verb forms to fit the target grammar
   and sentence context (e.g., case, gender, number, tense).
 - Lexical consistency: For words with the same meaning, always choose the same base word/root
