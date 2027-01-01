@@ -36,7 +36,7 @@ model_context: 32_000
 model_age: 12  # in months
 
 trans_char_limit: 2500
-trans_word_limit: 500
+trans_word_limit: 350  # [350, 500]
 upload_word_limit: 1_000
 
 Upload:
